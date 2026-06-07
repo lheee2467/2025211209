@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>이재원의 공부 블로그</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;
+  --bg2:#f7f6f3;
+  --bg3:#f1f1ef;
+  --bg4:#ebeae6;
+  --border:#e8e7e3;
+  --text:#37352f;
+  --text2:#37352fcc;
+  --muted:#9b9a97;
+  --faint:#cfcdc8;
+
+  /* 노션 컬러 */
+  --gray:#9b9a97;
+  --brown:#a47864;
+  --orange:#d9730d;
+  --yellow:#cb912f;
+  --green:#448361;
+  --blue:#337ea9;
+  --purple:#9065b0;
+  --pink:#c14c8a;
+  --red:#d44c47;
+
+  --tag-gray:#e8e7e3;
+  --tag-brown:#eee0da;
+  --tag-orange:#fadec9;
+  --tag-yellow:#fdecc8;
+  --tag-green:#dbeddb;
+  --tag-blue:#d3e5ef;
+  --tag-purple:#e8deee;
+  --tag-pink:#f5e0e9;
+  --tag-red:#ffe2dd;
+
+  --sans:'Pretendard',ui-sans-serif,system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+  line-height:1.5;
+  font-size:16px;
+}
+
+/* ── SIDEBAR ── */
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+.sidebar{
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  padding:.8rem 0;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+}
+
+.sb-user{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.45rem .8rem;margin:0 .35rem;
+  border-radius:4px;cursor:pointer;
+}
+.sb-user:hover{background:var(--bg3)}
+.sb-avatar{
+  width:22px;height:22px;border-radius:4px;
+  background:var(--orange);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;flex-shrink:0;
+}
+.sb-username{font-size:14px;font-weight:500;color:var(--text);flex:1}
+.sb-chev{color:var(--muted);font-size:12px}
+
+.sb-search{
+  display:flex;align-items:center;gap:.55rem;
+  padding:.4rem .8rem;margin:.4rem .35rem;
+  border-radius:4px;cursor:pointer;color:var(--muted);
+  font-size:14px;
+}
+.sb-search:hover{background:var(--bg3)}
+.sb-search-icon{font-size:14px}
+.sb-shortcut{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+
+.sb-section{margin-top:1rem;padding:0 .35rem}
+.sb-section-title{
+  font-size:11.5px;font-weight:500;color:var(--muted);
+  padding:.2rem .8rem;margin-bottom:.15rem;
+  letter-spacing:.01em;
+}
+
+.sb-item{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.32rem .8rem;border-radius:4px;
+  cursor:pointer;color:var(--text);
+  text-decoration:none;font-size:14px;
+}
+.sb-item:hover{background:var(--bg3)}
+.sb-item.active{background:var(--bg4);font-weight:500}
+.sb-item-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-item-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-item-cnt{font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+.sb-divider{height:1px;background:var(--border);margin:.6rem .8rem}
+
+/* ── MAIN ── */
+.main{
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+
+/* TOP BAR */
+.topbar{
+  height:45px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);
+}
+.crumbs{display:flex;align-items:center;gap:.4rem;font-size:13px;color:var(--text2)}
+.crumbs .sep{color:var(--faint)}
+.crumbs span{padding:1px 4px;border-radius:3px}
+.crumbs span:hover{background:var(--bg3)}
+.crumbs .current{color:var(--text);font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.tb-btn{
+  font-size:13px;color:var(--text2);
+  padding:4px 8px;border-radius:4px;cursor:pointer;
+}
+.tb-btn:hover{background:var(--bg3)}
+
+/* PAGE CONTAINER */
+.page{
+  max-width:900px;
+  width:100%;
+  margin:0 auto;
+  padding:5rem 6rem 4rem;
+}
+
+/* COVER */
+.cover{
+  height:160px;margin:-5rem -6rem 0;
+  background:linear-gradient(135deg,#fce4cf 0%,#f5dcc4 50%,#ffe5d9 100%);
+  position:relative;
+}
+
+/* ICON & TITLE */
+.page-icon{
+  font-size:72px;line-height:1;margin-bottom:1.2rem;
+  margin-top:1.5rem;
+}
+.page-title{
+  font-size:40px;font-weight:700;
+  letter-spacing:-.01em;color:var(--text);
+  line-height:1.2;margin-bottom:1.2rem;
+}
+.page-title em{font-style:normal;color:var(--orange)}
+
+/* PROPERTIES */
+.properties{
+  display:flex;flex-direction:column;gap:.2rem;
+  margin-bottom:2rem;
+}
+.prop-row{
+  display:grid;grid-template-columns:160px 1fr;
+  align-items:center;
+  padding:.3rem 0;
+  font-size:14px;
+}
+.prop-key{
+  display:flex;align-items:center;gap:.5rem;
+  color:var(--muted);
+}
+.prop-key-icon{font-size:13px;width:16px;text-align:center}
+.prop-val{color:var(--text)}
+
+/* TAG PILLS */
+.pill{
+  display:inline-block;
+  font-size:12px;font-weight:500;
+  padding:2px 8px;border-radius:4px;
+  margin-right:4px;
+  line-height:1.4;
+}
+.pill-orange{background:var(--tag-orange);color:#a14d10}
+.pill-blue  {background:var(--tag-blue);color:#1f5170}
+.pill-green {background:var(--tag-green);color:#28552c}
+.pill-red   {background:var(--tag-red);color:#a02e2a}
+.pill-purple{background:var(--tag-purple);color:#5e3a82}
+.pill-gray  {background:var(--tag-gray);color:#5a5a55}
+.pill-yellow{background:var(--tag-yellow);color:#896416}
+.pill-brown {background:var(--tag-brown);color:#724d3c}
+
+/* CALLOUT */
+.callout{
+  display:flex;align-items:flex-start;gap:.85rem;
+  background:var(--bg2);
+  border-radius:4px;
+  padding:1rem 1.2rem;
+  margin-bottom:2rem;
+}
+.callout-icon{font-size:1.2rem;line-height:1.5;flex-shrink:0}
+.callout-text{font-size:14.5px;color:var(--text);line-height:1.6}
+
+/* HEADING */
+.h2{
+  font-size:1.5rem;font-weight:600;
+  margin-top:2.2rem;margin-bottom:.5rem;
+  color:var(--text);letter-spacing:-.01em;
+}
+.h2-meta{
+  font-size:13px;color:var(--muted);
+  margin-bottom:1rem;
+}
+
+/* DATABASE TABS */
+.db-tabs{
+  display:flex;align-items:center;gap:0;
+  border-bottom:1px solid var(--border);
+  margin-bottom:.6rem;
+  padding-bottom:0;
+}
+.db-tab{
+  display:flex;align-items:center;gap:5px;
+  font-size:14px;color:var(--text2);
+  padding:.5rem .7rem;
+  border-bottom:2px solid transparent;
+  cursor:pointer;margin-bottom:-1px;
+}
+.db-tab.active{border-bottom-color:var(--text);color:var(--text);font-weight:500}
+.db-tab:hover:not(.active){background:var(--bg3)}
+.db-tab-icon{font-size:13px}
+.db-add{
+  font-size:18px;color:var(--muted);
+  padding:.3rem .55rem;cursor:pointer;border-radius:4px;
+}
+.db-add:hover{background:var(--bg3)}
+.db-tab-spacer{flex:1}
+.db-action{
+  font-size:13px;color:var(--text2);
+  padding:.3rem .55rem;cursor:pointer;border-radius:4px;
+}
+.db-action:hover{background:var(--bg3)}
+
+/* DATABASE TABLE */
+.db-table{
+  border-top:1px solid var(--border);
+  margin-bottom:2rem;
+}
+.db-row{
+  display:grid;
+  grid-template-columns:minmax(0,2.5fr) 110px 130px 90px 80px;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  padding:.55rem .3rem;
+  font-size:14px;
+  cursor:pointer;
+  transition:background .1s;
+}
+.db-row:hover{background:var(--bg2)}
+.db-row.head{
+  font-size:12px;color:var(--muted);font-weight:400;
+  cursor:default;padding:.4rem .3rem;
+}
+.db-row.head:hover{background:none}
+.db-cell{padding:0 .4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.db-title-cell{display:flex;align-items:center;gap:.5rem;min-width:0}
+.db-row-icon{font-size:15px;flex-shrink:0}
+.db-row-title{
+  color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.db-row:hover .db-row-title{text-decoration:underline}
+
+.db-date{font-family:var(--mono);font-size:12.5px;color:var(--text2)}
+
+.db-status{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:500;
+  padding:2px 8px;border-radius:20px;
+  line-height:1.4;
+}
+.db-status-dot{width:6px;height:6px;border-radius:50%}
+.st-done{background:var(--tag-green);color:#28552c}
+.st-done .db-status-dot{background:#448361}
+.st-prog{background:var(--tag-yellow);color:#896416}
+.st-prog .db-status-dot{background:#cb912f}
+.st-todo{background:var(--tag-gray);color:#5a5a55}
+.st-todo .db-status-dot{background:#9b9a97}
+
+.db-num{font-family:var(--mono);font-size:12.5px;color:var(--text2);text-align:right}
+
+/* TOGGLE / BOARD section */
+.board-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+  margin-bottom:2rem;
+}
+.board-col{
+  background:var(--bg2);
+  border-radius:6px;padding:.8rem;
+}
+.board-col-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.7rem;padding:0 .2rem;
+}
+.board-col-title{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:500;
+  padding:2px 8px;border-radius:20px;
+}
+.board-col-count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+.board-card{
+  background:var(--bg);
+  border-radius:4px;padding:.65rem .8rem;
+  margin-bottom:.5rem;
+  box-shadow:rgba(15,15,15,0.08) 0 1px 2px;
+  cursor:pointer;
+}
+.board-card:hover{background:#fafaf9}
+.board-card-title{font-size:13.5px;color:var(--text);margin-bottom:.4rem;font-weight:500;line-height:1.35}
+.board-card-tags{display:flex;flex-wrap:wrap;gap:3px}
+.board-card-tags .pill{font-size:11px;padding:1px 6px}
+
+/* STAT GRID */
+.stat-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;
+  margin-bottom:2rem;
+}
+.stat-box{
+  background:var(--bg2);
+  border-radius:6px;
+  padding:.9rem 1rem;
+}
+.stat-box-lbl{font-size:12px;color:var(--muted);margin-bottom:.3rem}
+.stat-box-val{font-size:1.5rem;font-weight:600;color:var(--text);line-height:1.1;letter-spacing:-.01em}
+
+/* SCROLLBAR */
+.sidebar::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-thumb{background:transparent}
+.sidebar:hover::-webkit-scrollbar-thumb{background:#ddd9d2;border-radius:4px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .cover{margin:-5rem -1.5rem 0}
+  .page{padding:5rem 1.5rem 3rem}
+  .page-title{font-size:30px}
+  .page-icon{font-size:54px}
+  .prop-row{grid-template-columns:130px 1fr}
+  .board-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .db-row{grid-template-columns:minmax(0,1.8fr) 100px 90px}
+  .db-cell:nth-child(4),.db-cell:nth-child(5){display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ════ SIDEBAR ════ -->
+  <aside class="sidebar">
+
+    <div class="sb-user">
+      <div class="sb-avatar">JW</div>
+      <div class="sb-username">이재원</div>
+      <div class="sb-chev">⌄</div>
+    </div>
+
+    <div class="sb-search">
+      <span class="sb-search-icon">🔍</span>
+      <span>Search</span>
+      <span class="sb-shortcut">⌘ K</span>
+    </div>
+
+    <div class="sb-search">
+      <span class="sb-search-icon">🏠</span>
+      <span>Home</span>
+    </div>
+
+    <div class="sb-search">
+      <span class="sb-search-icon">📥</span>
+      <span>Inbox</span>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-section-title">Private</div>
+
+      <a class="sb-item active">
+        <span class="sb-item-icon">📚</span>
+        <span class="sb-item-name">공부 블로그</span>
+      </a>
+      <a class="sb-item" style="padding-left:1.7rem">
+        <span class="sb-item-icon">☕</span>
+        <span class="sb-item-name">Java 정리</span>
+        <span class="sb-item-cnt">5</span>
+      </a>
+      <a class="sb-item" style="padding-left:1.7rem">
+        <span class="sb-item-icon">🧩</span>
+        <span class="sb-item-name">알고리즘</span>
+        <span class="sb-item-cnt">7</span>
+      </a>
+      <a class="sb-item" style="padding-left:1.7rem">
+        <span class="sb-item-icon">📐</span>
+        <span class="sb-item-name">이산수학</span>
+        <span class="sb-item-cnt">3</span>
+      </a>
+      <a class="sb-item" style="padding-left:1.7rem">
+        <span class="sb-item-icon">🗂️</span>
+        <span class="sb-item-name">자료구조</span>
+        <span class="sb-item-cnt">2</span>
+      </a>
+
+      <a class="sb-item">
+        <span class="sb-item-icon">📅</span>
+        <span class="sb-item-name">학기 계획</span>
+      </a>
+      <a class="sb-item">
+        <span class="sb-item-icon">🎯</span>
+        <span class="sb-item-name">목표 트래커</span>
+      </a>
+      <a class="sb-item">
+        <span class="sb-item-icon">🎮</span>
+        <span class="sb-item-name">게임 메모</span>
+      </a>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-section-title">Shared</div>
+      <a class="sb-item">
+        <span class="sb-item-icon">📎</span>
+        <span class="sb-item-name">스터디 그룹</span>
+      </a>
+    </div>
+
+    <div class="sb-section" style="margin-top:auto;padding-bottom:.5rem">
+      <a class="sb-item" style="color:var(--muted)">
+        <span class="sb-item-icon">⚙️</span>
+        <span class="sb-item-name">Settings</span>
+      </a>
+      <a class="sb-item" style="color:var(--muted)">
+        <span class="sb-item-icon">🗑️</span>
+        <span class="sb-item-name">Trash</span>
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ════ MAIN ════ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="crumbs">
+        <span>Private</span>
+        <span class="sep">/</span>
+        <span class="current">📚 공부 블로그</span>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-btn">Share</div>
+        <div class="tb-btn">💬</div>
+        <div class="tb-btn">⋯</div>
+      </div>
+    </div>
+
+    <!-- PAGE -->
+    <div class="page">
+
+      <div class="cover"></div>
+
+      <div class="page-icon">📚</div>
+      <h1 class="page-title">이재원의 <em>공부 블로그</em></h1>
+
+      <!-- Properties -->
+      <div class="properties">
+        <div class="prop-row">
+          <div class="prop-key"><span class="prop-key-icon">👤</span>작성자</div>
+          <div class="prop-val">
+            <span class="pill pill-orange">JW · 이재원</span>
+          </div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key"><span class="prop-key-icon">🏫</span>학교</div>
+          <div class="prop-val">동국대학교 WISE캠퍼스 · 컴퓨터공학</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key"><span class="prop-key-icon">📂</span>카테고리</div>
+          <div class="prop-val">
+            <span class="pill pill-orange">Java</span>
+            <span class="pill pill-blue">알고리즘</span>
+            <span class="pill pill-green">이산수학</span>
+            <span class="pill pill-red">자료구조</span>
+          </div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key"><span class="prop-key-icon">📅</span>학기</div>
+          <div class="prop-val">2025년 1학기 · 2학년</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key"><span class="prop-key-icon">🔗</span>GitHub</div>
+          <div class="prop-val" style="color:var(--blue);text-decoration:underline">github.com/lheee2467</div>
+        </div>
+      </div>
+
+      <!-- Callout -->
+      <div class="callout">
+        <div class="callout-icon">💡</div>
+        <div class="callout-text">
+          수업에서 배운 것, 혼자 풀어본 문제, 실습 중 발견한 실수를 모두 기록합니다.
+          작게 적은 메모가 다음 학기의 저에게 가장 큰 도움이 되더라고요.
+        </div>
+      </div>
+
+      <!-- 통계 -->
+      <h2 class="h2">📊 학습 현황</h2>
+      <div class="h2-meta">2025년 4월 기준</div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-box-lbl">총 포스트</div>
+          <div class="stat-box-val">12</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-lbl">백준 풀이</div>
+          <div class="stat-box-val">47</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-lbl">최고 난이도</div>
+          <div class="stat-box-val">Gold IV</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-lbl">연속 학습</div>
+          <div class="stat-box-val">14일</div>
+        </div>
+      </div>
+
+      <!-- 데이터베이스 -->
+      <h2 class="h2">📝 학습 노트</h2>
+      <div class="h2-meta">최근에 작성한 글을 한눈에 봅니다.</div>
+
+      <div class="db-tabs">
+        <div class="db-tab active"><span class="db-tab-icon">▦</span><span>Table</span></div>
+        <div class="db-tab"><span class="db-tab-icon">▤</span><span>Board</span></div>
+        <div class="db-tab"><span class="db-tab-icon">📅</span><span>Calendar</span></div>
+        <div class="db-add">+</div>
+        <div class="db-tab-spacer"></div>
+        <div class="db-action">Filter</div>
+        <div class="db-action">Sort</div>
+        <div class="db-action">⋯</div>
+        <div class="db-action" style="background:var(--bg3);color:var(--text);font-weight:500">+ New</div>
+      </div>
+
+      <div class="db-table">
+        <div class="db-row head">
+          <div class="db-cell">Aa 제목</div>
+          <div class="db-cell">⊙ 카테고리</div>
+          <div class="db-cell">⊙ 상태</div>
+          <div class="db-cell">📅 날짜</div>
+          <div class="db-cell" style="text-align:right">∑ 시간</div>
+        </div>
+
+        <a class="db-row" href="posts/post-01.html" style="text-decoration:none;color:inherit">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">🧩</span>
+            <span class="db-row-title">백준 11053 — LIS 동적 프로그래밍 풀이</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-blue">알고리즘</span></div>
+          <div class="db-cell"><span class="db-status st-done"><span class="db-status-dot"></span>완료</span></div>
+          <div class="db-cell db-date">2025-04-22</div>
+          <div class="db-cell db-num">5분</div>
+        </a>
+
+        <a class="db-row" href="posts/post-02.html" style="text-decoration:none;color:inherit">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">📐</span>
+            <span class="db-row-title">귀납법 정리 — 강한 귀납법 vs 수학적 귀납법</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-green">이산수학</span></div>
+          <div class="db-cell"><span class="db-status st-done"><span class="db-status-dot"></span>완료</span></div>
+          <div class="db-cell db-date">2025-04-18</div>
+          <div class="db-cell db-num">7분</div>
+        </a>
+
+        <div class="db-row">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">🧩</span>
+            <span class="db-row-title">BFS vs DFS — 언제 무엇을 쓸까</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-blue">알고리즘</span></div>
+          <div class="db-cell"><span class="db-status st-done"><span class="db-status-dot"></span>완료</span></div>
+          <div class="db-cell db-date">2025-04-15</div>
+          <div class="db-cell db-num">6분</div>
+        </div>
+
+        <div class="db-row">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">☕</span>
+            <span class="db-row-title">Java OOP 핵심 — 캡슐화 · 상속 · 다형성</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-orange">Java</span></div>
+          <div class="db-cell"><span class="db-status st-done"><span class="db-status-dot"></span>완료</span></div>
+          <div class="db-cell db-date">2025-04-10</div>
+          <div class="db-cell db-num">8분</div>
+        </div>
+
+        <div class="db-row">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">🗂️</span>
+            <span class="db-row-title">배열로 Stack 직접 구현해보기</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-red">자료구조</span></div>
+          <div class="db-cell"><span class="db-status st-done"><span class="db-status-dot"></span>완료</span></div>
+          <div class="db-cell db-date">2025-04-05</div>
+          <div class="db-cell db-num">5분</div>
+        </div>
+
+        <div class="db-row">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">📐</span>
+            <span class="db-row-title">집합론 — 멱집합과 포함-배제 원리</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-green">이산수학</span></div>
+          <div class="db-cell"><span class="db-status st-prog"><span class="db-status-dot"></span>작성 중</span></div>
+          <div class="db-cell db-date">2025-03-30</div>
+          <div class="db-cell db-num">—</div>
+        </div>
+
+        <div class="db-row">
+          <div class="db-cell db-title-cell">
+            <span class="db-row-icon">🧩</span>
+            <span class="db-row-title">그리디 — 동전 0 (백준 11047)</span>
+          </div>
+          <div class="db-cell"><span class="pill pill-blue">알고리즘</span></div>
+          <div class="db-cell"><span class="db-status st-todo"><span class="db-status-dot"></span>예정</span></div>
+          <div class="db-cell db-date">2025-03-22</div>
+          <div class="db-cell db-num">—</div>
+        </div>
+
+      </div>
+
+      <!-- 보드 뷰 -->
+      <h2 class="h2">🗂️ 진행 현황 (Board)</h2>
+      <div class="h2-meta">상태별로 묶어서 봅니다.</div>
+
+      <div class="board-grid">
+
+        <div class="board-col">
+          <div class="board-col-head">
+            <span class="board-col-title pill-gray">📌 예정</span>
+            <span class="board-col-count">3</span>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">백준 1932 — 정수 삼각형 DP</div>
+            <div class="board-card-tags">
+              <span class="pill pill-blue">알고리즘</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">그래프 인접리스트 구현</div>
+            <div class="board-card-tags">
+              <span class="pill pill-red">자료구조</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">조합론 — 순열과 조합</div>
+            <div class="board-card-tags">
+              <span class="pill pill-green">이산수학</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-col">
+          <div class="board-col-head">
+            <span class="board-col-title pill-yellow">✏️ 작성 중</span>
+            <span class="board-col-count">2</span>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">집합론 — 멱집합과 포함-배제 원리</div>
+            <div class="board-card-tags">
+              <span class="pill pill-green">이산수학</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">Java 인터페이스 vs 추상클래스</div>
+            <div class="board-card-tags">
+              <span class="pill pill-orange">Java</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-col">
+          <div class="board-col-head">
+            <span class="board-col-title pill-green">✅ 완료</span>
+            <span class="board-col-count">5</span>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">백준 11053 — LIS 풀이</div>
+            <div class="board-card-tags">
+              <span class="pill pill-blue">알고리즘</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">귀납법 정리</div>
+            <div class="board-card-tags">
+              <span class="pill pill-green">이산수학</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">BFS vs DFS</div>
+            <div class="board-card-tags">
+              <span class="pill pill-blue">알고리즘</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">Java OOP 핵심 정리</div>
+            <div class="board-card-tags">
+              <span class="pill pill-orange">Java</span>
+            </div>
+          </div>
+          <div class="board-card">
+            <div class="board-card-title">배열로 Stack 구현</div>
+            <div class="board-card-tags">
+              <span class="pill pill-red">자료구조</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Callout 마무리 -->
+      <div class="callout" style="margin-top:1.5rem">
+        <div class="callout-icon">🌱</div>
+        <div class="callout-text">
+          하루 한 줄이라도 적자, 라는 게 이 블로그의 유일한 규칙입니다.<br/>
+          기록은 미래의 내가 나에게 보내는 가장 정확한 메모니까요.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
