@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>귀납법 정리 — 강한 귀납법 vs 수학적 귀납법</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="post-style.css"/>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="crumbs">
+    <a href="../study-blog.html">📚 공부 블로그</a>
+    <span class="sep">/</span>
+    <a href="../study-blog.html">이산수학</a>
+    <span class="sep">/</span>
+    <span class="current">📐 귀납법 정리</span>
+  </div>
+  <div class="topbar-right">
+    <div class="tb-btn">Share</div>
+    <div class="tb-btn">💬</div>
+    <div class="tb-btn">⋯</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="cover cover-green"></div>
+
+  <div class="page-icon">📐</div>
+  <h1 class="page-title">귀납법 정리 — 강한 귀납법 vs 수학적 귀납법</h1>
+
+  <div class="properties">
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">📂</span>카테고리</div>
+      <div><span class="pill pill-green">이산수학</span></div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">📅</span>날짜</div>
+      <div>2025-04-18</div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">📚</span>수업</div>
+      <div>이산수학 5주차</div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">🏷️</span>태그</div>
+      <div>
+        <span class="pill pill-gray">증명</span>
+        <span class="pill pill-gray">귀납법</span>
+        <span class="pill pill-gray">피보나치</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text">
+      <strong>한 줄 요약</strong> — 수학적 귀납법은 P(k)만, 강한 귀납법은 P(1)~P(k)를 전부 가정합니다. 처음엔 왜 더 강하다는 건지 이해 안 갔는데 피보나치 예시로 납득했어요.
+    </div>
+  </div>
+
+  <h2 class="h2">📌 수학적 귀납법 (Weak Induction)</h2>
+  <p class="para">
+    가장 익숙한 형태입니다. 두 단계로 증명해요.
+  </p>
+  <ol class="num">
+    <li><strong>기저 단계</strong>: P(1)이 참임을 보인다.</li>
+    <li><strong>귀납 단계</strong>: P(k)가 참이라고 가정하고 P(k+1)이 참임을 보인다.</li>
+  </ol>
+
+  <h3 class="h3">예제: 1 + 2 + … + n = n(n+1)/2</h3>
+  <p class="para">
+    <strong>기저</strong>: n=1일 때, 좌변 = 1, 우변 = 1·2/2 = 1. ✓
+  </p>
+  <p class="para">
+    <strong>귀납</strong>: n=k일 때 성립한다고 가정하면,
+  </p>
+  <div class="quote">
+    1 + 2 + … + k + (k+1) = k(k+1)/2 + (k+1) = (k+1)(k+2)/2
+  </div>
+  <p class="para">
+    따라서 n=k+1에서도 성립. ∴ 모든 자연수 n에서 성립.
+  </p>
+
+  <h2 class="h2">💪 강한 귀납법 (Strong Induction)</h2>
+  <p class="para">
+    귀납 단계에서 P(k) 하나가 아니라 <strong>P(1), P(2), …, P(k) 전부</strong>를 가정합니다.
+    "왜 굳이?" 싶었는데 다음 예제에서 필요성을 알게 됐어요.
+  </p>
+
+  <h3 class="h3">예제: 피보나치 수 F(n) &lt; 2ⁿ</h3>
+  <p class="para">
+    피보나치는 <span class="ic">F(n) = F(n-1) + F(n-2)</span>로 정의됩니다.
+    여기서 P(k)만 가정하면 <strong>F(k-1)에 대한 정보가 없어서</strong> 증명을 못 합니다.
+    그래서 P(k)와 P(k-1)을 동시에 가정해야 해요.
+  </p>
+
+  <div class="code-block" style="background:var(--bg2)">
+    <div class="lang">증명 스케치</div>
+<code><span class="cm">// 가정: F(1) &lt; 2¹, F(2) &lt; 2², ..., F(k) &lt; 2^k 모두 참</span>
+F(k+1) = F(k) + F(k-1)
+       &lt; <span class="nm">2</span>^k + <span class="nm">2</span>^(k-1)        <span class="cm">// 강한 귀납 가정</span>
+       &lt; <span class="nm">2</span>^k + <span class="nm">2</span>^k = <span class="nm">2</span>^(k+1)  <span class="cm">// 정리</span></code>
+  </div>
+
+  <h2 class="h2">📊 두 귀납법 비교</h2>
+  <table class="tbl">
+    <thead>
+      <tr><th>구분</th><th>수학적 귀납법</th><th>강한 귀납법</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>가정</td><td>P(k)</td><td>P(1), P(2), …, P(k)</td></tr>
+      <tr><td>증명력</td><td>두 귀납법은 사실 동치</td><td>두 귀납법은 사실 동치</td></tr>
+      <tr><td>편리한 경우</td><td>단순 점화 / 합 공식</td><td>점화가 2단계 이상일 때</td></tr>
+      <tr><td>대표 예시</td><td>등차·등비 합</td><td>피보나치, 소인수분해</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-icon">📖</div>
+    <div class="callout-text">
+      재미있는 사실: 두 귀납법은 <strong>증명력은 동치</strong>입니다. 즉 강한 귀납법으로 증명할 수 있는 것은 수학적 귀납법으로도 증명 가능해요. 다만 강한 귀납법이 더 <em>편리한</em> 경우가 있을 뿐입니다.
+    </div>
+  </div>
+
+  <h2 class="h2">💭 배운 점</h2>
+  <ul class="bul">
+    <li>귀납법은 "도미노 쓰러뜨리기"가 본질 — 첫 번째와 연쇄 효과를 보이면 끝.</li>
+    <li>강한 귀납법은 <strong>점화 관계가 두 단계 이상</strong>일 때 자연스럽게 필요해진다.</li>
+    <li>"왜 강하다고 부르는가" — 사용할 수 있는 가정의 양이 더 많아서, 더 다양한 명제를 다룰 수 있다는 의미.</li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <div class="toggle" onclick="this.classList.toggle('open')">
+    <div class="toggle-head">강한 귀납법으로 더 풀어볼 만한 명제들</div>
+    <div class="toggle-body">
+      <ul class="bul">
+        <li>모든 2 이상의 자연수는 소인수분해가 가능하다 (산술의 기본정리 일부)</li>
+        <li>n ≥ 12 이상의 모든 자연수는 4와 5의 양의 정수 결합으로 표현 가능</li>
+        <li>이진트리 노드 수와 잎 수 관계 증명</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="post-foot">
+    <a class="pf-card prev" href="../study-blog.html">
+      <div class="pf-lbl">← 이전 글</div>
+      <div class="pf-title">📚 공부 블로그 메인</div>
+    </a>
+    <a class="pf-card next" href="post-01.html">
+      <div class="pf-lbl">다음 글 →</div>
+      <div class="pf-title">🧩 백준 11053 — LIS 동적 프로그래밍 풀이</div>
+    </a>
+  </div>
+
+</div>
+
+</body>
+</html>

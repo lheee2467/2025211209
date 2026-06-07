@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>이재원 — Game Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f4f0;
+  --bg2:#ffffff;
+  --bg3:#f0eeea;
+  --border:#e4e2dc;
+  --text:#1a1a18;
+  --muted:#8a8880;
+  --faint:#b8b5ae;
+  --lol:#c89b3c;
+  --val:#ff4655;
+  --mc:#3d9e3d;
+  --server:#3b82f6;
+  --sans:'Pretendard','DM Sans','Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;padding-bottom:5rem;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.sc-num,.gc-rank,.hero h1,.nav-logo,.kda-val,.srv-val{font-family:'DM Sans','Pretendard',sans-serif}
+
+/* NAV */
+nav{
+  background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:58px;
+}
+.nav-logo{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.nav-logo span{color:var(--lol)}
+.nav-right{display:flex;align-items:center;gap:.8rem}
+.nav-pill{
+  font-family:var(--mono);font-size:11px;padding:4px 12px;
+  border-radius:20px;border:1px solid var(--border);
+  color:var(--muted);background:var(--bg3);
+}
+.online-pill{
+  display:flex;align-items:center;gap:6px;
+  background:#f0fdf4;border:1px solid #bbf7d0;
+  color:#16a34a;border-radius:20px;padding:4px 12px;
+  font-family:var(--mono);font-size:11px;
+}
+.blink{width:6px;height:6px;border-radius:50%;background:#16a34a;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* HERO */
+.hero{max-width:1080px;margin:0 auto;padding:3rem 2.5rem 2rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.hero-left{}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.hero h1{font-size:2.8rem;font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.hero h1 em{font-style:normal;color:var(--lol)}
+.hero-sub{font-size:13.5px;color:var(--muted);margin-top:.5rem;font-weight:400}
+.hero-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.hbadge{
+  font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:6px;
+  border:1px solid var(--border);color:var(--muted);background:var(--bg2);
+}
+.hbadge.lol{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.hbadge.val{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.hbadge.mc {background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+
+/* STAT ROW */
+.stat-row{max-width:1080px;margin:0 auto;padding:0 2.5rem 2rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.sc.lol::after{background:var(--lol)}
+.sc.val::after{background:var(--val)}
+.sc.mc ::after{background:var(--mc)}
+.sc.srv::after{background:var(--server)}
+.sc-num{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;color:var(--text);line-height:1}
+.sc-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:5px}
+
+/* MAIN GRID */
+.main-grid{max-width:1080px;margin:0 auto;padding:0 2.5rem;display:grid;grid-template-columns:1fr 340px;gap:1.25rem}
+
+/* LEFT COL */
+.left-col{display:flex;flex-direction:column;gap:1.25rem}
+
+/* SECTION LABEL */
+.sec-label{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
+
+/* GAME STAT CARDS */
+.game-cards{display:flex;flex-direction:column;gap:.75rem}
+.gc{
+  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2rem;
+  padding:1.1rem 1.4rem;
+  transition:box-shadow .15s,transform .15s;
+  cursor:default;
+}
+.gc:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);transform:translateY(-1px)}
+.gc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.gi-lol{background:#fffbeb}
+.gi-val{background:#fff1f2}
+.gi-mc {background:#f0fdf4}
+.gc-body{}
+.gc-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.gc-sub{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.gc-right{text-align:right}
+.gc-rank{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.gc-rank.lol{color:var(--lol)}
+.gc-rank.val{color:var(--val)}
+.gc-rank.mc {color:var(--mc)}
+.gc-wr{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+
+/* KDA TABLE */
+.kda-table{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.kda-head{display:grid;grid-template-columns:1fr repeat(4,80px);padding:.7rem 1.4rem;background:var(--bg3);border-bottom:1px solid var(--border)}
+.kda-head span,.kda-row span{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+.kda-head span:first-child,.kda-row span:first-child{text-align:left}
+.kda-row{display:grid;grid-template-columns:1fr repeat(4,80px);padding:.75rem 1.4rem;border-bottom:1px solid var(--border);align-items:center}
+.kda-row:last-child{border-bottom:none}
+.kda-row:hover{background:var(--bg3)}
+.kda-game{display:flex;align-items:center;gap:.6rem;font-size:13px;font-weight:500}
+.kda-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kda-val{font-family:var(--mono);font-size:12.5px;color:var(--text);text-align:right}
+.kda-val.good{color:#16a34a;font-weight:600}
+.kda-val.bad{color:var(--val)}
+
+/* PROGRESS BARS */
+.prog-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.4rem}
+.prog-list{display:flex;flex-direction:column;gap:1rem}
+.prog-item{}
+.prog-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-name{font-size:13px;font-weight:500;color:var(--text)}
+.prog-pct{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.fill{height:100%;border-radius:3px;animation:grow 1.2s cubic-bezier(.22,1,.36,1) both}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+.fl-lol{background:var(--lol)}
+.fl-val{background:var(--val)}
+.fl-mc {background:var(--mc)}
+.fl-srv{background:var(--server)}
+
+/* RIGHT COL */
+.right-col{display:flex;flex-direction:column;gap:1.25rem}
+
+/* SERVER MONITOR */
+.server-card{background:var(--text);color:#fff;border-radius:14px;padding:1.4rem 1.5rem;position:relative;overflow:hidden}
+.server-card::before{
+  content:'';position:absolute;
+  top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.srv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.srv-title{font-size:13px;font-weight:600;color:#fff;opacity:.9}
+.srv-live{
+  display:flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:10.5px;
+  background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.3);
+  color:#4ade80;border-radius:20px;padding:2px 9px;
+}
+.srv-metrics{display:flex;flex-direction:column;gap:.7rem}
+.srv-row{display:flex;justify-content:space-between;align-items:center}
+.srv-key{font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.45)}
+.srv-val{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff}
+.srv-val.green{color:#4ade80}
+.srv-val.yellow{color:#fbbf24}
+.srv-bar-wrap{margin-top:.4rem}
+.srv-track{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:4px}
+.srv-fill{height:100%;border-radius:2px;background:#4ade80}
+
+/* RECENT */
+.recent-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.act{display:flex;align-items:center;gap:.9rem;padding:.85rem 1.2rem;border-bottom:1px solid var(--border)}
+.act:last-child{border-bottom:none}
+.act:hover{background:var(--bg3)}
+.act-icon{font-size:1.1rem;width:24px;text-align:center;flex-shrink:0}
+.act-body{flex:1;min-width:0}
+.act-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+.act-badge{flex-shrink:0;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:4px}
+.win{background:#f0fdf4;color:#16a34a}
+.lose{background:#fff1f2;color:#be123c}
+.done{background:#eff6ff;color:#2563eb}
+
+/* CHAMP CARD */
+.champ-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.4rem}
+.champ-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:0}
+.champ-item{background:var(--bg3);border-radius:8px;padding:.7rem .9rem;border:1px solid var(--border)}
+.champ-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.champ-stat{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.champ-wr{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:3px;margin-top:4px;font-weight:600}
+.wr-hi{background:#f0fdf4;color:#15803d}
+.wr-lo{background:#fef9c3;color:#92400e}
+
+/* FOOTER */
+.foot{max-width:1080px;margin:2rem auto 0;padding:1.2rem 2.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.foot-l{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.foot-l span{color:var(--text);font-weight:600}
+
+@media(max-width:900px){
+  .main-grid{grid-template-columns:1fr}
+  .right-col{order:-1}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:2rem}
+  .kda-head,.kda-row{grid-template-columns:1fr repeat(3,70px)}
+}
+@media(max-width:560px){
+  nav{padding:0 1.2rem}
+  .hero,.stat-row,.main-grid,.foot{padding-left:1.2rem;padding-right:1.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">JW<span>.</span>GG</div>
+  <div class="nav-right">
+    <div class="online-pill"><div class="blink"></div>Valorant 인게임</div>
+    <div class="nav-pill">이재원 · 2025</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Gaming Profile · 이재원</div>
+    <h1>Game<br/><em>Dashboard</em></h1>
+    <p class="hero-sub">세 게임 전적 · 서버 현황 · 최근 기록 한눈에</p>
+    <div class="hero-badges">
+      <span class="hbadge lol">⚔️ Gold II</span>
+      <span class="hbadge val">🔫 Platinum 1</span>
+      <span class="hbadge mc">🌲 SMP 운영 중</span>
+    </div>
+  </div>
+</div>
+
+<!-- STAT ROW -->
+<div class="stat-row">
+  <div class="sc lol">
+    <div class="sc-num">54%</div>
+    <div class="sc-lbl">LoL 승률</div>
+  </div>
+  <div class="sc val">
+    <div class="sc-num">1.38</div>
+    <div class="sc-lbl">Valorant K/D</div>
+  </div>
+  <div class="sc mc">
+    <div class="sc-num">340h</div>
+    <div class="sc-lbl">Minecraft 플레이</div>
+  </div>
+  <div class="sc srv">
+    <div class="sc-num">Online</div>
+    <div class="sc-lbl">MC 서버 상태</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-grid">
+
+  <!-- LEFT -->
+  <div class="left-col">
+
+    <!-- 게임별 티어 -->
+    <div>
+      <div class="sec-label">게임별 현황</div>
+      <div class="game-cards">
+        <div class="gc">
+          <div class="gc-icon gi-lol">⚔️</div>
+          <div class="gc-body">
+            <div class="gc-name">League of Legends</div>
+            <div class="gc-sub">미드 · 정글 · 모스트: 야스오, 리신</div>
+          </div>
+          <div class="gc-right">
+            <div class="gc-rank lol">Gold II</div>
+            <div class="gc-wr">57 LP · 54% WR</div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-icon gi-val">🔫</div>
+          <div class="gc-body">
+            <div class="gc-name">Valorant</div>
+            <div class="gc-sub">제트 · 레이나 · 헤드샷 24%</div>
+          </div>
+          <div class="gc-right">
+            <div class="gc-rank val">Platinum 1</div>
+            <div class="gc-wr">38 RR · K/D 1.38</div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-icon gi-mc">🌲</div>
+          <div class="gc-body">
+            <div class="gc-name">Minecraft</div>
+            <div class="gc-sub">SMP 서버 운영 · Java 1.21</div>
+          </div>
+          <div class="gc-right">
+            <div class="gc-rank mc">서버 운영</div>
+            <div class="gc-wr">플러그인 세팅 중</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KDA 테이블 -->
+    <div>
+      <div class="sec-label">최근 전적 상세</div>
+      <div class="kda-table">
+        <div class="kda-head">
+          <span>게임</span>
+          <span>KDA</span>
+          <span>승률</span>
+          <span>CS/ACS</span>
+          <span>결과</span>
+        </div>
+        <div class="kda-row">
+          <div class="kda-game"><div class="kda-dot" style="background:var(--lol)"></div>LoL — 야스오</div>
+          <span class="kda-val good">9/3/11</span>
+          <span class="kda-val good">54%</span>
+          <span class="kda-val">187</span>
+          <span class="kda-val good">WIN</span>
+        </div>
+        <div class="kda-row">
+          <div class="kda-game"><div class="kda-dot" style="background:var(--val)"></div>Val — 제트</div>
+          <span class="kda-val">22/14</span>
+          <span class="kda-val">—</span>
+          <span class="kda-val good">287</span>
+          <span class="kda-val good">WIN</span>
+        </div>
+        <div class="kda-row">
+          <div class="kda-game"><div class="kda-dot" style="background:var(--lol)"></div>LoL — 리신</div>
+          <span class="kda-val bad">4/7/6</span>
+          <span class="kda-val">54%</span>
+          <span class="kda-val">94</span>
+          <span class="kda-val bad">LOSE</span>
+        </div>
+        <div class="kda-row">
+          <div class="kda-game"><div class="kda-dot" style="background:var(--val)"></div>Val — 레이나</div>
+          <span class="kda-val">18/19</span>
+          <span class="kda-val">—</span>
+          <span class="kda-val bad">201</span>
+          <span class="kda-val bad">LOSE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시즌 목표 -->
+    <div>
+      <div class="sec-label">시즌 목표 달성률</div>
+      <div class="prog-card">
+        <div class="prog-list">
+          <div class="prog-item">
+            <div class="prog-label-row">
+              <span class="prog-name">⚔️ LoL — 플래티넘 달성</span>
+              <span class="prog-pct">68%</span>
+            </div>
+            <div class="track"><div class="fill fl-lol" style="--w:68%"></div></div>
+          </div>
+          <div class="prog-item">
+            <div class="prog-label-row">
+              <span class="prog-name">🔫 Valorant — 다이아 달성</span>
+              <span class="prog-pct">45%</span>
+            </div>
+            <div class="track"><div class="fill fl-val" style="--w:45%"></div></div>
+          </div>
+          <div class="prog-item">
+            <div class="prog-label-row">
+              <span class="prog-name">🌲 MC 서버 완성도</span>
+              <span class="prog-pct">72%</span>
+            </div>
+            <div class="track"><div class="fill fl-mc" style="--w:72%"></div></div>
+          </div>
+          <div class="prog-item">
+            <div class="prog-label-row">
+              <span class="prog-name">🖥️ 서버 세팅 완료</span>
+              <span class="prog-pct">60%</span>
+            </div>
+            <div class="track"><div class="fill fl-srv" style="--w:60%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+
+    <!-- MC 서버 모니터 -->
+    <div>
+      <div class="sec-label">Minecraft 서버 모니터</div>
+      <div class="server-card">
+        <div class="srv-head">
+          <div class="srv-title">🖥️ JW-SMP Server</div>
+          <div class="srv-live"><div class="blink" style="background:#4ade80"></div>ONLINE</div>
+        </div>
+        <div class="srv-metrics">
+          <div class="srv-row">
+            <span class="srv-key">버전</span>
+            <span class="srv-val">Java 1.21.x</span>
+          </div>
+          <div class="srv-row">
+            <span class="srv-key">접속자</span>
+            <span class="srv-val green">3 / 10명</span>
+          </div>
+          <div class="srv-row">
+            <span class="srv-key">업타임</span>
+            <span class="srv-val">14h 32m</span>
+          </div>
+          <div class="srv-row">
+            <span class="srv-key">TPS</span>
+            <span class="srv-val green">19.8 / 20</span>
+          </div>
+          <div class="srv-row">
+            <span class="srv-key">RAM</span>
+            <span class="srv-val yellow">3.2 / 6 GB</span>
+          </div>
+          <div class="srv-bar-wrap">
+            <div class="srv-row">
+              <span class="srv-key">CPU 사용률</span>
+              <span class="srv-val">34%</span>
+            </div>
+            <div class="srv-track"><div class="srv-fill" style="width:34%;background:#60a5fa"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 최근 기록 -->
+    <div>
+      <div class="sec-label">최근 게임 기록</div>
+      <div class="recent-card">
+        <div class="act">
+          <div class="act-icon">⚔️</div>
+          <div class="act-body">
+            <div class="act-title">LoL — 야스오 미드</div>
+            <div class="act-sub">9/3/11 · CS 187 · 28분</div>
+          </div>
+          <div class="act-badge win">WIN</div>
+        </div>
+        <div class="act">
+          <div class="act-icon">🔫</div>
+          <div class="act-body">
+            <div class="act-title">Valorant — 제트 어센트</div>
+            <div class="act-sub">22/14 · ACS 287</div>
+          </div>
+          <div class="act-badge win">WIN</div>
+        </div>
+        <div class="act">
+          <div class="act-icon">⚔️</div>
+          <div class="act-body">
+            <div class="act-title">LoL — 리신 정글</div>
+            <div class="act-sub">4/7/6 · 34분</div>
+          </div>
+          <div class="act-badge lose">LOSE</div>
+        </div>
+        <div class="act">
+          <div class="act-icon">🌲</div>
+          <div class="act-body">
+            <div class="act-title">MC — 네더 요새 공략</div>
+            <div class="act-sub">2h 30m · 친구 3명</div>
+          </div>
+          <div class="act-badge done">DONE</div>
+        </div>
+        <div class="act">
+          <div class="act-icon">🔫</div>
+          <div class="act-body">
+            <div class="act-title">Valorant — 레이나 선셋</div>
+            <div class="act-sub">18/19 · ACS 201</div>
+          </div>
+          <div class="act-badge lose">LOSE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모스트 챔피언 -->
+    <div>
+      <div class="sec-label">LoL 모스트 챔피언</div>
+      <div class="champ-card">
+        <div class="champ-grid">
+          <div class="champ-item">
+            <div class="champ-name">야스오</div>
+            <div class="champ-stat">38게임 · KDA 6.8</div>
+            <div class="champ-wr wr-hi">58% WR</div>
+          </div>
+          <div class="champ-item">
+            <div class="champ-name">리신</div>
+            <div class="champ-stat">31게임 · KDA 5.2</div>
+            <div class="champ-wr wr-lo">48% WR</div>
+          </div>
+          <div class="champ-item">
+            <div class="champ-name">제드</div>
+            <div class="champ-stat">24게임 · KDA 7.1</div>
+            <div class="champ-wr wr-hi">62% WR</div>
+          </div>
+          <div class="champ-item">
+            <div class="champ-name">카이사</div>
+            <div class="champ-stat">19게임 · KDA 4.9</div>
+            <div class="champ-wr wr-lo">47% WR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="foot">
+  <div class="foot-l">이재원 · <span>JW.GG</span> · Game Dashboard</div>
+  <div class="foot-l">2025</div>
+</div>
+
+</body>
+</html>

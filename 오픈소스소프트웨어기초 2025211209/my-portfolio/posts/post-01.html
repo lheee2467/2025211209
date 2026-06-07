@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>백준 11053 — LIS 동적 프로그래밍 풀이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="post-style.css"/>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="crumbs">
+    <a href="../study-blog.html">📚 공부 블로그</a>
+    <span class="sep">/</span>
+    <a href="../study-blog.html">알고리즘</a>
+    <span class="sep">/</span>
+    <span class="current">🧩 백준 11053 — LIS</span>
+  </div>
+  <div class="topbar-right">
+    <div class="tb-btn">Share</div>
+    <div class="tb-btn">💬</div>
+    <div class="tb-btn">⋯</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="cover cover-blue"></div>
+
+  <div class="page-icon">🧩</div>
+  <h1 class="page-title">백준 11053 — LIS 동적 프로그래밍 풀이</h1>
+
+  <div class="properties">
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">📂</span>카테고리</div>
+      <div><span class="pill pill-blue">알고리즘</span><span class="pill pill-orange">Java</span></div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">📅</span>날짜</div>
+      <div>2025-04-22</div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">⭐</span>난이도</div>
+      <div><span class="pill pill-yellow">Gold IV</span></div>
+    </div>
+    <div class="prop-row">
+      <div class="prop-key"><span class="prop-key-icon">🏷️</span>태그</div>
+      <div>
+        <span class="pill pill-gray">DP</span>
+        <span class="pill pill-gray">이분탐색</span>
+        <span class="pill pill-gray">LIS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text">
+      <strong>한 줄 요약</strong> — LIS(가장 긴 증가하는 부분 수열)는 DP로 O(N²), 이분탐색을 곁들이면 O(N log N)에 풀 수 있습니다.
+    </div>
+  </div>
+
+  <h2 class="h2">📌 문제</h2>
+  <p class="para">
+    수열 A가 주어졌을 때, 가장 긴 증가하는 부분 수열의 길이를 구하는 문제입니다. 예를 들어 수열 <span class="ic">A = {10, 20, 10, 30, 20, 50}</span> 일 때, 답은 4입니다 (10, 20, 30, 50).
+  </p>
+
+  <h2 class="h2">🤔 처음 접근 — O(N²) DP</h2>
+  <p class="para">
+    <span class="ic">dp[i]</span>를 "i번째 원소를 끝으로 하는 LIS의 길이"로 정의했습니다.
+    이렇게 하면 각 i마다 앞쪽을 다 훑으며 갱신해주면 됩니다.
+  </p>
+
+  <div class="code-block">
+    <div class="lang">Java</div>
+<code><span class="kw">int</span>[] dp = <span class="kw">new</span> <span class="ty">int</span>[n];
+<span class="ty">Arrays</span>.<span class="fn">fill</span>(dp, <span class="nm">1</span>);
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">1</span>; i &lt; n; i++) {
+  <span class="kw">for</span> (<span class="kw">int</span> j = <span class="nm">0</span>; j &lt; i; j++) {
+    <span class="kw">if</span> (arr[j] &lt; arr[i]) {
+      dp[i] = <span class="ty">Math</span>.<span class="fn">max</span>(dp[i], dp[j] + <span class="nm">1</span>);
+    }
+  }
+}
+
+<span class="kw">int</span> ans = <span class="nm">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> v : dp) ans = <span class="ty">Math</span>.<span class="fn">max</span>(ans, v);
+<span class="ty">System</span>.out.<span class="fn">println</span>(ans);</code>
+  </div>
+
+  <p class="para">
+    N이 1,000 정도면 충분히 통과하지만 N이 100,000이면 TLE가 납니다.
+  </p>
+
+  <h2 class="h2">⚡ 최적화 — O(N log N)</h2>
+  <p class="para">
+    <span class="ic">tails[]</span> 배열에 "길이 k인 LIS의 마지막 원소 중 가장 작은 값"을 관리합니다.
+    새 원소가 들어올 때 <strong>이분탐색으로 들어갈 자리를 찾는 것</strong>이 핵심입니다.
+  </p>
+
+  <div class="code-block">
+    <div class="lang">Java</div>
+<code><span class="ty">int</span>[] tails = <span class="kw">new</span> <span class="ty">int</span>[n];
+<span class="ty">int</span> len = <span class="nm">0</span>;
+
+<span class="kw">for</span> (<span class="ty">int</span> x : arr) {
+  <span class="ty">int</span> pos = <span class="ty">Arrays</span>.<span class="fn">binarySearch</span>(tails, <span class="nm">0</span>, len, x);
+  <span class="kw">if</span> (pos &lt; <span class="nm">0</span>) pos = -(pos + <span class="nm">1</span>);
+  tails[pos] = x;
+  <span class="kw">if</span> (pos == len) len++;
+}
+<span class="ty">System</span>.out.<span class="fn">println</span>(len);</code>
+  </div>
+
+  <div class="callout">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-text">
+      Java의 <span class="ic">Arrays.binarySearch</span>는 값이 없을 때 <strong>음수</strong>를 반환합니다.
+      <span class="ic">-(pos + 1)</span>로 변환해야 실제 삽입 위치가 나와요. 처음에 이 부분에서 한참 헤맸습니다.
+    </div>
+  </div>
+
+  <h2 class="h2">📊 시간복잡도 비교</h2>
+  <table class="tbl">
+    <thead>
+      <tr><th>방법</th><th>시간복잡도</th><th>적용 가능한 N</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>이중 for문 DP</td><td>O(N²)</td><td>~1,000</td></tr>
+      <tr><td>이분탐색 + tails</td><td>O(N log N)</td><td>~1,000,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="h2">💭 배운 점</h2>
+  <ul class="bul">
+    <li>DP 점화식을 세울 때 "i를 끝으로 하는"처럼 끝을 고정하면 단순해진다.</li>
+    <li><span class="ic">tails[]</span>는 실제 LIS가 아니라 <strong>"길이별 최소 끝값"</strong>일 뿐이라는 점을 잊지 말자.</li>
+    <li>이분탐색이 마법처럼 보이지만, 결국 "올바른 자리를 빠르게 찾는다"는 단순한 개념이다.</li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <div class="toggle" onclick="this.classList.toggle('open')">
+    <div class="toggle-head">전체 풀이 코드 보기</div>
+    <div class="toggle-body">
+      <div class="code-block" style="margin:0">
+        <div class="lang">Java · BOJ 11053 정답 코드</div>
+<code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.io.*;
+
+<span class="kw">public class</span> <span class="ty">Main</span> {
+  <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) <span class="kw">throws</span> <span class="ty">IOException</span> {
+    <span class="ty">BufferedReader</span> br = <span class="kw">new</span> <span class="ty">BufferedReader</span>(<span class="kw">new</span> <span class="ty">InputStreamReader</span>(<span class="ty">System</span>.in));
+    <span class="ty">int</span> n = <span class="ty">Integer</span>.<span class="fn">parseInt</span>(br.<span class="fn">readLine</span>().<span class="fn">trim</span>());
+    <span class="ty">int</span>[] arr = <span class="ty">Arrays</span>.<span class="fn">stream</span>(br.<span class="fn">readLine</span>().<span class="fn">split</span>(<span class="st">" "</span>))
+                       .<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::parseInt).<span class="fn">toArray</span>();
+
+    <span class="ty">int</span>[] tails = <span class="kw">new</span> <span class="ty">int</span>[n];
+    <span class="ty">int</span> len = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> x : arr) {
+      <span class="ty">int</span> pos = <span class="ty">Arrays</span>.<span class="fn">binarySearch</span>(tails, <span class="nm">0</span>, len, x);
+      <span class="kw">if</span> (pos &lt; <span class="nm">0</span>) pos = -(pos + <span class="nm">1</span>);
+      tails[pos] = x;
+      <span class="kw">if</span> (pos == len) len++;
+    }
+    <span class="ty">System</span>.out.<span class="fn">println</span>(len);
+  }
+}</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="post-foot">
+    <a class="pf-card prev" href="post-02.html">
+      <div class="pf-lbl">← 이전 글</div>
+      <div class="pf-title">📐 귀납법 정리 — 강한 귀납법 vs 수학적 귀납법</div>
+    </a>
+    <a class="pf-card next" href="../study-blog.html">
+      <div class="pf-lbl">목록으로 →</div>
+      <div class="pf-title">📚 공부 블로그 메인</div>
+    </a>
+  </div>
+
+</div>
+
+</body>
+</html>

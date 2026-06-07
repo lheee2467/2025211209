@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이재원 — Resume</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:   #e8500a;
+      --teal2:  #c24b00;
+      --dark:   #1a1a18;
+      --dark2:  #1e1e1b;
+      --panel:  #161613;
+      --border: rgba(232,80,10,0.18);
+      --muted:  #7a6a5a;
+      --text:   #d4cec8;
+      --white:  #f5f0eb;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* ── 배경 파티클 캔버스 ── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 60px rgba(232,80,10,0.08), 0 30px 80px rgba(0,0,0,0.5);
+    }
+
+    /* ══════════════════════════════
+       HEADER
+    ══════════════════════════════ */
+    header {
+      background: var(--dark2);
+      padding: 3rem 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 헤더 배경 글리치 문자 */
+    header::before {
+      content: '{ }';
+      position: absolute;
+      right: 2.5rem; top: 1.2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7rem;
+      font-weight: 600;
+      color: rgba(232,80,10,0.06);
+      letter-spacing: -0.05em;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-name-block {}
+
+    .header-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--teal);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .header-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+      background: var(--teal);
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 3.6rem;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    header h1 .accent { color: var(--teal); }
+
+    header h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 0.7rem;
+    }
+
+    /* 상태 배지 */
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(232,80,10,0.1);
+      border: 1px solid rgba(232,80,10,0.3);
+      border-radius: 20px;
+      padding: 0.4rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--teal);
+      white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 0.3rem;
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: blink 1.6s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.2; }
+    }
+
+    /* 헤더 하단 info 칩 */
+    .header-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.6rem;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.75rem;
+      font-size: 12.5px;
+    }
+    .chip { color: #b09a88; }
+    .chip i { color: var(--teal); font-size: 12px; }
+    .chip a { color: #b09a88; text-decoration: none; }
+    .chip a:hover { color: var(--teal); }
+
+    /* ══════════════════════════════
+       MAIN GRID
+    ══════════════════════════════ */
+    main {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    /* ── LEFT PANEL ── */
+    #left {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* 아바타 */
+    .avatar {
+      width: 88px; height: 88px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--dark2), #2a1a0e);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--teal);
+      position: relative;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .avatar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(232,80,10,0.15), transparent);
+    }
+
+    /* 섹션 헤더 */
+    .l-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .l-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .bio {
+      font-size: 13px;
+      color: #a89888;
+      line-height: 1.8;
+    }
+
+    /* 스킬 바 */
+    .skill-bar-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .sb-item {}
+    .sb-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    .sb-label span:last-child { color: var(--muted); }
+    .sb-track {
+      height: 4px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .sb-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--teal2), var(--teal));
+      transform-origin: left;
+      animation: growBar 1.2s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    .sb-fill.delay1 { animation-delay: 0.1s; }
+    .sb-fill.delay2 { animation-delay: 0.2s; }
+    .sb-fill.delay3 { animation-delay: 0.3s; }
+    .sb-fill.delay4 { animation-delay: 0.4s; }
+    .sb-fill.delay5 { animation-delay: 0.5s; }
+
+    /* 관심분야 태그 */
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+    .itag {
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 5px;
+      background: rgba(232,80,10,0.08);
+      border: 1px solid rgba(232,80,10,0.2);
+      color: #c8855a;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── RIGHT PANEL ── */
+    #right {
+      background: var(--dark2);
+      padding: 2rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+    }
+
+    .r-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .r-title i { font-size: 12px; }
+    .r-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* 타임라인 */
+    .timeline { display: flex; flex-direction: column; gap: 1.2rem; }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 0 1rem;
+      align-items: start;
+    }
+    .tl-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--teal);
+      padding-top: 3px;
+      line-height: 1.5;
+    }
+    .tl-body {}
+    .tl-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 3px;
+    }
+    .tl-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* 프로젝트 카드 */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .proj-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color .2s, background .2s, transform .15s;
+      cursor: default;
+    }
+    .proj-card:hover {
+      border-color: rgba(232,80,10,0.4);
+      background: rgba(232,80,10,0.05);
+      transform: translateY(-2px);
+    }
+    .proj-icon { font-size: 1.4rem; margin-bottom: 2px; }
+    .proj-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .proj-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .proj-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .ptag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(232,80,10,0.1);
+      color: var(--teal);
+      border: 1px solid rgba(232,80,10,0.15);
+    }
+
+    /* 역량 카드 */
+    .strength-grid { display: flex; flex-direction: column; gap: 0.7rem; }
+    .str-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    .str-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: rgba(232,80,10,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .str-body {}
+    .str-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+    .str-desc  { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      padding: 1.1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .footer-left span { color: var(--teal); }
+    .footer-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      main { grid-template-columns: 1fr; }
+      #left { border-right: none; border-bottom: 1px solid var(--border); }
+      header { padding: 2rem 1.5rem 1.8rem; }
+      header h1 { font-size: 2.4rem; }
+      #right { padding: 1.5rem; }
+      .proj-grid { grid-template-columns: 1fr; }
+      .tl-item { grid-template-columns: 1fr; gap: 2px; }
+      .tl-period { font-size: 10px; }
+      header::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="container">
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <div class="header-top">
+      <div class="header-name-block">
+        <div class="header-eyebrow">Computer Science · Dongguk Univ. WISE</div>
+        <h1>이<span class="accent">재원</span></h1>
+        <h2>Java Developer &amp; Algorithm Enthusiast</h2>
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        재학 중
+      </div>
+    </div>
+    <div class="header-chips">
+      <div class="chip"><i class="fa fa-envelope"></i><a href="mailto:lheee4455@naver.com">lheee4455@naver.com</a></div>
+      <div class="chip"><i class="fab fa-github"></i><a href="https://github.com/lheee2467" target="_blank">lheee2467</a></div>
+      <div class="chip"><i class="fa fa-university"></i>동국대학교 WISE캠퍼스</div>
+
+    </div>
+  </header>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+
+    <!-- LEFT -->
+    <article id="left">
+
+      <div class="avatar">JW</div>
+
+      <div>
+        <div class="l-title">About Me</div>
+        <p class="bio">
+          컴퓨터공학을 전공하며 Java 개발과 알고리즘 문제풀이에 집중하고 있습니다.
+          백준·PCCE 풀이를 꾸준히 기록하며 논리적 사고력과 코드 설계 능력을 키우고 있고,
+          이산수학·OOP를 바탕으로 탄탄한 CS 기초를 다지는 중입니다.
+        </p>
+      </div>
+
+      <div>
+        <div class="l-title">관심 분야</div>
+        <div class="tag-cloud">
+          <span class="itag">알고리즘</span>
+          <span class="itag">자료구조</span>
+          <span class="itag">OOP</span>
+          <span class="itag">핀테크</span>
+          <span class="itag">블록체인</span>
+          <span class="itag">게임서버</span>
+          <span class="itag">Git</span>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- RIGHT -->
+    <article id="right">
+
+      <!-- 학력 -->
+      <div>
+        <div class="r-title"><i class="fa fa-graduation-cap"></i> 학력 · Education</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-period">2024.03<br/>~ 현재</div>
+            <div class="tl-body">
+              <div class="tl-title">동국대학교 WISE캠퍼스 — 컴퓨터공학 전공</div>
+              <div class="tl-sub">Java 프로그래밍 · 이산수학 · 자료구조 · 핀테크·디지털금융</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-period">~ 2024.02</div>
+            <div class="tl-body">
+              <div class="tl-title">고등학교 졸업</div>
+              <div class="tl-sub">수학·과학 심화 과정 이수</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 프로젝트 -->
+      <div>
+        <div class="r-title"><i class="fa fa-code-branch"></i> 프로젝트 · Projects</div>
+        <div class="proj-grid">
+          <div class="proj-card">
+            <div class="proj-icon">🧊</div>
+            <div class="proj-name">Cube / Rectangle</div>
+            <div class="proj-desc">정육면체·직사각형 클래스 설계. 캡슐화·상속 원칙 적용, 부피·넓이 연산 구현.</div>
+            <div class="proj-tags">
+              <span class="ptag">Java</span><span class="ptag">OOP</span><span class="ptag">상속</span>
+            </div>
+          </div>
+          <div class="proj-card">
+            <div class="proj-icon">📖</div>
+            <div class="proj-name">Dictionary &amp; SimpleStack</div>
+            <div class="proj-desc">배열 기반 사전·스택 직접 구현. 선형탐색 및 경계 처리 학습.</div>
+            <div class="proj-tags">
+              <span class="ptag">Java</span><span class="ptag">자료구조</span><span class="ptag">배열</span>
+            </div>
+          </div>
+          <div class="proj-card">
+            <div class="proj-icon">🧮</div>
+            <div class="proj-name">백준 &amp; PCCE 풀이</div>
+            <div class="proj-desc">완전탐색, BFS/DFS, 정렬, DP를 Java로 풀이하고 GitHub에 기록.</div>
+            <div class="proj-tags">
+              <span class="ptag">Java</span><span class="ptag">알고리즘</span><span class="ptag">PCCE</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 역량 -->
+      <div>
+        <div class="r-title"><i class="fa fa-bolt"></i> 역량 · Strengths</div>
+        <div class="strength-grid">
+          <div class="str-card">
+            <div class="str-icon"><i class="fa fa-brain"></i></div>
+            <div class="str-body">
+              <div class="str-title">논리적 문제 해결</div>
+              <div class="str-desc">이산수학(명제·집합·귀납법)을 기반으로 알고리즘 접근 방식을 체계적으로 설계합니다.</div>
+            </div>
+          </div>
+          <div class="str-card">
+            <div class="str-icon"><i class="fa fa-pen-alt"></i></div>
+            <div class="str-body">
+              <div class="str-title">꾸준한 기록 습관</div>
+              <div class="str-desc">풀이 과정과 실수를 블로그·GitHub에 기록하며 반복 오류를 줄이고 성장을 추적합니다.</div>
+            </div>
+          </div>
+          <div class="str-card">
+            <div class="str-icon"><i class="fa fa-layer-group"></i></div>
+            <div class="str-body">
+              <div class="str-title">기초부터 탄탄히</div>
+              <div class="str-desc">라이브러리 사용 전에 자료구조를 직접 구현하며 동작 원리를 먼저 이해하는 방식을 선호합니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </article>
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="footer-left">이재원 · <span>동국대학교 WISE</span> · Computer Science</div>
+    <div class="footer-right">2025</div>
+  </footer>
+
+</div>
+
+<script>
+  /* 배경 파티클 */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = Math.random() * W;
+      this.y  = Math.random() * H;
+      this.r  = Math.random() * 1.2 + 0.3;
+      this.vx = (Math.random() - 0.5) * 0.25;
+      this.vy = (Math.random() - 0.5) * 0.25;
+      this.a  = Math.random() * 0.35 + 0.05;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232,80,10,${this.a})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    /* 가까운 파티클끼리 선 연결 */
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 90) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(232,80,10,${0.06 * (1 - dist/90)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+
+</body>
+</html>
